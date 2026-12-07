@@ -1,0 +1,194 @@
+{
+  "_readme": "Machine-readable manifest for the two deployable sidecars. All offsets are bytes from the start of the file; all tensors are little-endian float32 unless stated otherwise.",
+  "release": "v0.1-preliminary",
+  "license": "MIT (code). Weight files: MIT, provided AS IS with no warranty of fitness.",
+  "compatible_backbone": {
+    "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS",
+    "family": "Qwen4-35B-A3B (MoE, 35B total / ~3B active)",
+    "quantisation": "GSQ-RCO IQ3_XXS, 3.0625 bits per weight",
+    "layers": 40,
+    "layer_mix": "30 GDN linear-attention + 10 full-attention (full_attention_interval=4; layers 3,7,...,39 are full attention)",
+    "n_embd": 2048,
+    "n_vocab": 248320,
+    "gguf_shards": 2,
+    "gguf_filenames": [
+      "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf"
+    ],
+    "note": "Both sidecars operate on layer-0 input token embeddings of this frozen backbone. They are not valid for a different embedding width (2048) or a different tokenizer/vocabulary."
+  },
+  "weights": [
+    {
+      "file": "weights/best_sidecar_qg.bin",
+      "role": "trainable query-guided salience sidecar (Prelude gate + low-rank query-key scorer + residual Coda)",
+      "bytes": 139308,
+      "sha256": "8879c020cd19fcea342ed0616454cfe9dfe9ee90b6a25f82869bee60973f0187",
+      "dtype": "float32",
+      "param_count": 34821,
+      "tensor_bytes": 139284,
+      "header": {
+        "total_bytes": 24,
+        "fields": [
+          {
+            "offset": 0,
+            "type": "uint32",
+            "name": "magic",
+            "value": 1363628850,
+            "hex": "0x51475332",
+            "note": "read as little-endian uint32; on disk the four bytes are 32 53 47 51"
+          },
+          {
+            "offset": 4,
+            "type": "int32",
+            "name": "D (embedding width)",
+            "value": 2048
+          },
+          {
+            "offset": 8,
+            "type": "int32",
+            "name": "R (low-rank)",
+            "value": 4
+          },
+          {
+            "offset": 12,
+            "type": "int32",
+            "name": "BOT (bottleneck width)",
+            "value": 4
+          },
+          {
+            "offset": 16,
+            "type": "float32",
+            "name": "alpha_base",
+            "value": 16.0
+          },
+          {
+            "offset": 20,
+            "type": "float32",
+            "name": "rms_ref",
+            "value": 0.0116447
+          }
+        ]
+      },
+      "tensor_layout": {
+        "base_offset": 24,
+        "order": [
+          "Wq [R*D]",
+          "Wk [R*D]",
+          "g [D]",
+          "Vd [BOT*D]",
+          "bd [BOT]",
+          "Ud [D*BOT]",
+          "alpha [1]"
+        ],
+        "float_offsets_from_base": {
+          "Wq": 0,
+          "Wk": 8192,
+          "g": 16384,
+          "Vd": 18432,
+          "bd": 26624,
+          "Ud": 26628,
+          "alpha": 34820
+        },
+        "note": "Same order as the C++ struct QGSidecar::init(): o_wq=0, o_wk=R*D, o_g=R*D+R*D, o_vd=o_g+D, o_bd=o_vd+BOT*D, o_ud=o_bd+BOT, o_a=o_ud+D*BOT, N=o_a+1."
+      }
+    },
+    {
+      "file": "weights/best_chunker_fix384.bin",
+      "role": "document-agnostic 384-slot chunker (salience + 32-wide bottleneck MLP + RMS restore); frozen init for the query-guided harness and fallback compressor",
+      "bytes": 540868,
+      "sha256": "ca38acd717f176e125e91c07341080db9048e4c6230ebbb04f6ebe1dcb083910",
+      "dtype": "float32",
+      "param_count": 135206,
+      "tensor_bytes": 540824,
+      "header": {
+        "total_bytes": 44,
+        "fields": [
+          {
+            "offset": 0,
+            "type": "uint32",
+            "name": "magic",
+            "value": 1430471473,
+            "hex": "0x55434331",
+            "note": "UCC1"
+          },
+          {
+            "offset": 4,
+            "type": "int32",
+            "name": "C (chunk size)",
+            "value": 4
+          },
+          {
+            "offset": 8,
+            "type": "int32",
+            "name": "D (embedding width)",
+            "value": 2048
+          },
+          {
+            "offset": 12,
+            "type": "int32",
+            "name": "N (parameter count)",
+            "value": 135206
+          },
+          {
+            "offset": 16,
+            "type": "float32",
+            "name": "rms_ref",
+            "value": 0.0116447
+          },
+          {
+            "offset": 20,
+            "type": "float32",
+            "name": "train_gen_kl",
+            "value": 3.16454
+          },
+          {
+            "offset": 24,
+            "type": "float32",
+            "name": "train_gen_agree_pct",
+            "value": 3.5714
+          },
+          {
+            "offset": 28,
+            "type": "float32",
+            "name": "train_dec_agree_pct",
+            "value": 33.3333
+          },
+          {
+            "offset": 32,
+            "type": "float32",
+            "name": "train_dec_kl",
+            "value": 3.936942
+          },
+          {
+            "offset": 36,
+            "type": "float32",
+            "name": "train_minutes",
+            "value": 35.968
+          },
+          {
+            "offset": 40,
+            "type": "int32",
+            "name": "iteration",
+            "value": 124
+          }
+        ]
+      },
+      "tensor_layout": {
+        "base_offset": 44,
+        "order": [
+          "log_scale [1]",
+          "bias [1]",
+          "w_sal [D]",
+          "pos_b [C]",
+          "W_down [D*BOT]",
+          "b_down [BOT]",
+          "W_up [BOT*D]",
+          "b_up [D]"
+        ],
+        "BOT": 32,
+        "note": "N = 2 + D + C + 2*(D*BOT) + BOT + D = 135206 with D=2048, C=4, BOT=32. BOT is not stored in the header; it is implied by N, D, C."
+      }
+    }
+  ],
+  "provenance": "Both files were produced by the Decision Model (決定モデル) research runs summarised in README.md. No raw evaluation posts, teacher logits, token-embedding tables or third-party fixtures are redistributed."
+}

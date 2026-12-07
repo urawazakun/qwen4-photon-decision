@@ -1,0 +1,17 @@
+{
+  "mode": "qgsweep",
+  "decision_model": "qwen4exp 35B.A3B IQ3_XXS - 3.0625 bpw",
+  "gpu_index": 0,
+  "eval_file": "phase2/bench40.jsonl",
+  "docs": 40,
+  "budget_base": 384,
+  "batch": 4, "repeats": 1, "passes": 2, "strict_pos": false,
+  "ubatch": 1024, "clear_data": true,
+  "teacher_gold_pct": 97.5, "teacher_gold_n": 40,
+  "teacher_ms_per_post": 0,
+  "variants": [
+    {"name": "p384_a16_k96_w1", "alpha": 16, "skip": 96, "budget": 1, "warp": 1, "slots_padded": 591, "slots": 591, "kl": 0.383525, "kl_sd_reps": 0, "gold_pct": 77.5, "teacher_agree_pct": 80, "mean_abs_dpyes": 0.24518, "mean_pyes": 0.359114, "ms_per_post": 411.831, "posts_per_hour": 8741.45, "mcnemar_wins": 0, "mcnemar_losses": 0, "mcnemar_p": 1},
+    {"name": "p384_a12_k0_w1", "alpha": 12, "skip": 0, "budget": 1, "warp": 1, "slots_padded": 495, "slots": 495, "kl": 0.281487, "kl_sd_reps": 0, "gold_pct": 85, "teacher_agree_pct": 87.5, "mean_abs_dpyes": 0.193763, "mean_pyes": 0.290829, "ms_per_post": 342.774, "posts_per_hour": 10502.6, "mcnemar_wins": 7, "mcnemar_losses": 4, "mcnemar_p": 0.548828}
+  ],
+  "baseline": "p384_a16_k96_w1"
+}

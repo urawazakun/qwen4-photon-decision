@@ -1,0 +1,313 @@
+{
+  "experiment": "exp4_query_guided_compression",
+  "decision_model": "qwen4exp 35B.A3B IQ3_XXS - 3.0625 bpw",
+  "gpu_index": 0,
+  "eval_split": "unseen_decision_val",
+  "docs": 24,
+  "notes": "teacher is the reference (agreement with itself 100%, KL 0 by construction). KL is over the teacher's top-64 support at the readout token. One document per llama_process call, so no cross-sequence KV sharing.",
+  "rules_tokens": 6172,
+  "config": {
+    "slots": 384,
+    "hops": 2,
+    "skip": 48,
+    "alpha": 8,
+    "init_from": "weights/best_chunker_fix384.bin",
+    "rms_ref": 0.0116447
+  },
+  "teacher_uncompressed": {
+    "dec_top1_agree_pct": 100,
+    "kl": 0,
+    "mean_abs_dpyes": 0,
+    "mean_pyes": 0,
+    "slots": 6266,
+    "ms_per_post": 6448.37
+  },
+  "m384_query_agnostic": {
+    "dec_top1_agree_pct": 58.3333,
+    "kl": 2.69058,
+    "mean_abs_dpyes": 0.343789,
+    "mean_pyes": 0.424929,
+    "slots": 385,
+    "ms_per_post": 310.127
+  },
+  "m384_rope_warp": {
+    "dec_top1_agree_pct": 54.1667,
+    "kl": 2.4878,
+    "mean_abs_dpyes": 0.325757,
+    "mean_pyes": 0.492633,
+    "slots": 385,
+    "ms_per_post": 293.322
+  },
+  "m384_rules_uniform_rawsuffix": {
+    "dec_top1_agree_pct": 45.8333,
+    "kl": 1.09739,
+    "mean_abs_dpyes": 0.44721,
+    "mean_pyes": 0.87481,
+    "slots": 478,
+    "ms_per_post": 425.227
+  },
+  "qg_pool_dense_rawsuffix": {
+    "dec_top1_agree_pct": 70.8333,
+    "kl": 0.589992,
+    "mean_abs_dpyes": 0.280082,
+    "mean_pyes": 0.501634,
+    "slots": 478,
+    "ms_per_post": 421.047
+  },
+  "qg_pool_hop1": {
+    "dec_top1_agree_pct": 62.5,
+    "kl": 0.536469,
+    "mean_abs_dpyes": 0.257865,
+    "mean_pyes": 0.484764,
+    "slots": 478,
+    "ms_per_post": 419.677
+  },
+  "qg_pool_hop2": {
+    "dec_top1_agree_pct": 62.5,
+    "kl": 0.48105,
+    "mean_abs_dpyes": 0.315557,
+    "mean_pyes": 0.34876,
+    "slots": 478,
+    "ms_per_post": 420.194
+  },
+  "qg_hop2_skip": {
+    "dec_top1_agree_pct": 58.3333,
+    "kl": 0.370514,
+    "mean_abs_dpyes": 0.295203,
+    "mean_pyes": 0.461679,
+    "slots": 478,
+    "ms_per_post": 420.589
+  },
+  "qg_hop1_skip": {
+    "dec_top1_agree_pct": 66.6667,
+    "kl": 0.351309,
+    "mean_abs_dpyes": 0.262331,
+    "mean_pyes": 0.528905,
+    "slots": 478,
+    "ms_per_post": 423.404
+  },
+  "qg_hop1_alpha4": {
+    "dec_top1_agree_pct": 58.3333,
+    "kl": 0.423279,
+    "mean_abs_dpyes": 0.342336,
+    "mean_pyes": 0.583751,
+    "slots": 478,
+    "ms_per_post": 422.001
+  },
+  "qg_hop1_alpha16": {
+    "dec_top1_agree_pct": 79.1667,
+    "kl": 0.410394,
+    "mean_abs_dpyes": 0.263862,
+    "mean_pyes": 0.425556,
+    "slots": 478,
+    "ms_per_post": 420.853
+  },
+  "repeatability": {
+    "runs": [
+      "exp4_qgeval_pass2.log",
+      "exp4_qgeval_pass3.log",
+      "exp4_qgeval_cleandata.log"
+    ],
+    "note": "three separate processes, identical args and binary for runs 2-3 (run 1 differed only in float vs double exp in the query weights). M=384 variants are bit-identical across all runs; every variant that mixes pooled codes with raw tokens at sparse positions drifts. A --clear-data run (llama_memory_clear data=true) does not remove the drift, so it is not stale recurrent state.",
+    "per_variant": {
+      "teacher_uncompressed": {
+        "top1_runs": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "kl_runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "top1_mean": 100.0,
+        "kl_mean": 0.0,
+        "top1_range": 0.0,
+        "kl_range": 0.0,
+        "ms_per_post": 6448,
+        "slots": 6266
+      },
+      "m384_query_agnostic": {
+        "top1_runs": [
+          58.3,
+          58.3,
+          58.3
+        ],
+        "kl_runs": [
+          2.6906,
+          2.6906,
+          2.6906
+        ],
+        "top1_mean": 58.3,
+        "kl_mean": 2.6906,
+        "top1_range": 0.0,
+        "kl_range": 0.0,
+        "ms_per_post": 310,
+        "slots": 385
+      },
+      "m384_rope_warp": {
+        "top1_runs": [
+          54.2,
+          54.2,
+          54.2
+        ],
+        "kl_runs": [
+          2.4878,
+          2.4878,
+          2.4878
+        ],
+        "top1_mean": 54.2,
+        "kl_mean": 2.4878,
+        "top1_range": 0.0,
+        "kl_range": 0.0,
+        "ms_per_post": 293,
+        "slots": 385
+      },
+      "m384_rules_uniform_rawsuffix": {
+        "top1_runs": [
+          45.8,
+          45.8,
+          45.8
+        ],
+        "kl_runs": [
+          1.1983,
+          1.1562,
+          1.0974
+        ],
+        "top1_mean": 45.8,
+        "kl_mean": 1.1506,
+        "top1_range": 0.0,
+        "kl_range": 0.1009,
+        "ms_per_post": 425,
+        "slots": 478
+      },
+      "qg_pool_dense_rawsuffix": {
+        "top1_runs": [
+          66.7,
+          62.5,
+          70.8
+        ],
+        "kl_runs": [
+          0.5806,
+          0.6114,
+          0.59
+        ],
+        "top1_mean": 66.67,
+        "kl_mean": 0.594,
+        "top1_range": 8.3,
+        "kl_range": 0.0308,
+        "ms_per_post": 421,
+        "slots": 478
+      },
+      "qg_pool_hop1": {
+        "top1_runs": [
+          75.0,
+          66.7,
+          62.5
+        ],
+        "kl_runs": [
+          0.581,
+          0.5143,
+          0.5365
+        ],
+        "top1_mean": 68.07,
+        "kl_mean": 0.5439,
+        "top1_range": 12.5,
+        "kl_range": 0.0667,
+        "ms_per_post": 420,
+        "slots": 478
+      },
+      "qg_pool_hop2": {
+        "top1_runs": [
+          66.7,
+          58.3,
+          62.5
+        ],
+        "kl_runs": [
+          0.4135,
+          0.4582,
+          0.4811
+        ],
+        "top1_mean": 62.5,
+        "kl_mean": 0.4509,
+        "top1_range": 8.4,
+        "kl_range": 0.0676,
+        "ms_per_post": 420,
+        "slots": 478
+      },
+      "qg_hop2_skip": {
+        "top1_runs": [
+          62.5,
+          54.2,
+          58.3
+        ],
+        "kl_runs": [
+          0.3645,
+          0.4172,
+          0.3705
+        ],
+        "top1_mean": 58.33,
+        "kl_mean": 0.3841,
+        "top1_range": 8.3,
+        "kl_range": 0.0527,
+        "ms_per_post": 421,
+        "slots": 478
+      },
+      "qg_hop1_skip": {
+        "top1_runs": [
+          79.2,
+          66.7,
+          66.7
+        ],
+        "kl_runs": [
+          0.3488,
+          0.3741,
+          0.3513
+        ],
+        "top1_mean": 70.87,
+        "kl_mean": 0.3581,
+        "top1_range": 12.5,
+        "kl_range": 0.0253,
+        "ms_per_post": 423,
+        "slots": 478
+      },
+      "qg_hop1_alpha4": {
+        "top1_runs": [
+          66.7,
+          54.2,
+          58.3
+        ],
+        "kl_runs": [
+          0.4366,
+          0.4218,
+          0.4233
+        ],
+        "top1_mean": 59.73,
+        "kl_mean": 0.4272,
+        "top1_range": 12.5,
+        "kl_range": 0.0148,
+        "ms_per_post": 422,
+        "slots": 478
+      },
+      "qg_hop1_alpha16": {
+        "top1_runs": [
+          79.2,
+          79.2,
+          79.2
+        ],
+        "kl_runs": [
+          0.4318,
+          0.4113,
+          0.4104
+        ],
+        "top1_mean": 79.2,
+        "kl_mean": 0.4178,
+        "top1_range": 0.0,
+        "kl_range": 0.0214,
+        "ms_per_post": 421,
+        "slots": 478
+      }
+    }
+  }
+}

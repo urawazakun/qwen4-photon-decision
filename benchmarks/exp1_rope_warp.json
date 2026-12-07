@@ -1,0 +1,120 @@
+{
+  "experiment": "exp1_rope_warp",
+  "idea": "Idea 1 - compressed slots carry their real-token centroid as llama_pos (RoPE time-warp)",
+  "decision_model": "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (3.0625 bpw, frozen backbone)",
+  "gpu_index": 0,
+  "eval_sets": {
+    "unseen_general_val": 28,
+    "unseen_decision_val": 24
+  },
+  "protocol": {
+    "mode": "train",
+    "c": 4,
+    "target_len_M": 384,
+    "mb": 8,
+    "iters": 150,
+    "val_every": 25,
+    "early": "dec_agree>=98 && gen_kl<0.05 (never reached)",
+    "positions_warped": "chunk j -> (t0+t1)/2 of its real-token span; trailing real token -> T-1",
+    "positions_sequential": "chunk j -> j; trailing token -> n_chunks",
+    "init": "identical frozen checkpoint for every arm"
+  },
+  "init_checkpoint": {
+    "file": "snapshot_fix384_init.bin",
+    "md5": "e7c7bc89149a3b30284b095cedeef14f",
+    "origin": "byte copy of universal_chunker/best_chunker_fix384.bin taken 01:50 while its own job was still writing it",
+    "caveat": "that checkpoint was produced by uc_cal.exe (--ck-mode fixed_len --w-topk 0.25), a different forward with the same 135206-parameter layout. Weights are therefore not tuned for this harness' forward, so absolute numbers are not the checkpoint's own score; every arm here shares the init, the forward and the docs, so the A/B is controlled."
+  },
+  "noise": {
+    "note": "two evaluations of identical parameters gave gen_kl 3.2997 vs 3.3049 and dec_kl 3.8097 vs 3.7979",
+    "gen_kl_sigma": 0.005,
+    "dec_kl_sigma": 0.012,
+    "dec_agree_sigma_pts": 10.2,
+    "dec_agree_sigma_basis": "binomial, 24 docs"
+  },
+  "arms": {
+    "warp_it0": {
+      "rope_warp": true,
+      "iters_done": 0,
+      "gen_kl": 3.29969,
+      "gen_agree_pct": 17.8571,
+      "dec_agree_pct": 41.6667,
+      "dec_kl": 3.80966,
+      "dec_pyes": 0.470903,
+      "baseline_gen_kl": 3.29969,
+      "baseline_dec_agree_pct": 41.6667,
+      "train_minutes": 0.000476797,
+      "early_stopped": false,
+      "source_json": "exp1_warp_it0.json"
+    },
+    "nowarp_it0": {
+      "rope_warp": false,
+      "iters_done": 0,
+      "gen_kl": 3.27293,
+      "gen_agree_pct": 14.2857,
+      "dec_agree_pct": 58.3333,
+      "dec_kl": 3.9562,
+      "dec_pyes": 0.486883,
+      "baseline_gen_kl": 3.27293,
+      "baseline_dec_agree_pct": 58.3333,
+      "train_minutes": 0.000547348,
+      "early_stopped": false,
+      "source_json": "exp1_nowarp_it0.json"
+    },
+    "warp_150": {
+      "rope_warp": true,
+      "iters_done": 150,
+      "gen_kl": 3.16445,
+      "gen_agree_pct": 10.7143,
+      "dec_agree_pct": 50,
+      "dec_kl": 3.57562,
+      "dec_pyes": 0.418793,
+      "baseline_gen_kl": 3.30494,
+      "baseline_dec_agree_pct": 41.6667,
+      "train_minutes": 13.3305,
+      "early_stopped": false,
+      "source_json": "exp1_warp_150.json"
+    },
+    "nowarp_150": {
+      "rope_warp": false,
+      "iters_done": 150,
+      "gen_kl": 3.16239,
+      "gen_agree_pct": 14.2857,
+      "dec_agree_pct": 29.1667,
+      "dec_kl": 3.7666,
+      "dec_pyes": 0.479278,
+      "baseline_gen_kl": 3.26139,
+      "baseline_dec_agree_pct": 58.3333,
+      "train_minutes": 13.3362,
+      "early_stopped": false,
+      "source_json": "exp1_nowarp_150.json"
+    }
+  },
+  "deltas": {
+    "positions_only_at_iters0": {
+      "gen_kl": 0.0268,
+      "gen_agree_pts": 3.57,
+      "dec_agree_pts": -16.67,
+      "dec_kl": -0.1465
+    },
+    "training_under_warp": {
+      "gen_kl": -0.1352,
+      "gen_agree_pts": -7.14,
+      "dec_agree_pts": 8.33,
+      "dec_kl": -0.234
+    },
+    "training_without_warp": {
+      "gen_kl": -0.1105,
+      "gen_agree_pts": 0.0,
+      "dec_agree_pts": -29.17,
+      "dec_kl": -0.1896
+    },
+    "full_ab_warp_vs_nowarp_after150": {
+      "gen_kl": 0.0021,
+      "gen_agree_pts": -3.57,
+      "dec_agree_pts": 20.83,
+      "dec_kl": -0.191
+    }
+  },
+  "verdict": "REAL BUT SMALL, AND NOT ON THE HEADLINE METRIC. Decision KL improves with the warp in both pairings (positions only: -0.147; after 150 SPSA iterations: -0.191), 12-16x the measured dec_kl run-to-run noise (0.012); the general stream is unchanged (gen KL +0.002, gen agree -3.6 pts after training). Decision Top-1 agreement does not follow the KL: -16.7 pts at iters=0 but +20.8 pts after 150 iterations, both inside the +-10 pt binomial band of 24 held-out posts, so agreement is not evidence either way. Adopt the warp only as a free opt-in (it costs no compute, no parameters, no memory - positions only) and re-test on a decision set large enough to resolve ~10 pts before claiming a Top-1 win. Side finding: both arms' decision agreement fell sharply during training (warp 41.7->50.0, no-warp 58.3->29.2) while the checkpoint selection rule (-gen_kl + 0.0005*dec_agree) kept choosing on general KL, so the selection rule itself is a likely cause of lost decision accuracy."
+}

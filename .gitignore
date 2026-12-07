@@ -1,0 +1,23 @@
+# Scratch and locally-generated artifacts (never commit these)
+work/
+out/
+data/
+models/
+build/
+build-llama/
+
+# Build products
+*.exe
+*.obj
+*.o
+*.a
+*.lib
+*.exp
+*.dll
+*.log
+
+# Evaluation data and derived tables are deliberately not redistributed
+posts_*.jsonl
+teacher_*.txt
+emb_table.bin
+*.gguf

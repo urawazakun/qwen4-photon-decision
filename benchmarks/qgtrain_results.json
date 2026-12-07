@@ -1,0 +1,16 @@
+{
+  "experiment": "phase2_trainable_query_guided_sidecar",
+  "decision_model": "qwen4exp 35B.A3B IQ3_XXS - 3.0625 bpw",
+  "gpu_index": 0,
+  "sidecar": {"params": 34821, "rank": 4, "bot": 4, "kb_fp32": 136.02,
+     "prelude": "per-dim gate g (init 1)", "scorer": "Wq,Wk low-rank bilinear + cosine",
+     "coda": "residual U tanh(Vz+b) (init U=0)", "alpha_base": 16, "alpha_learned": 16.0005},
+  "objective": {"kl": "teacher top-64 at readout", "bce_lambda": 2, "selector": "-val_kl + 2*gold_frac (NOT gen_kl)"},
+  "train": {"docs": 40, "val_docs": 20, "iters_requested": 2, "iters_done": 2, "mb": 8, "minutes": 0.88788, "best_iter": 1, "a0": 0.002, "c0": 1},
+  "calib_val_best": {"kl": 0.42392, "gold_pct": 85, "teacher_agree_pct": 85, "bce": 0.431357},
+  "eval100_zero_shot": {"kl": 0.390335, "gold_pct": 75, "teacher_agree_pct": 77, "mean_abs_dpyes": 0.247976, "ms_per_post": 404.821, "slots": 589},
+  "eval100_sidecar": {"kl": 0.385028, "gold_pct": 79, "teacher_agree_pct": 81, "mean_abs_dpyes": 0.246199, "ms_per_post": 404.843, "slots": 589},
+  "eval100_mcnemar_sidecar_vs_zero": {"wins": 7, "losses": 3, "both_correct": 72, "p": 0.34375},
+  "multidomain50_4x": {"zero_kl": 1.04948, "sidecar_kl": 1.06831, "zero_agree_pct": 80.7692, "sidecar_agree_pct": 80.7692, "docs": 26},
+  "checkpoint": "phase2/best_sidecar.bin"
+}
