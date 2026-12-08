@@ -1,0 +1,1931 @@
+{
+ "experiment": "phase4_fn_policy",
+ "release": "v0.2",
+ "protocol": {
+  "ubatch": 1024,
+  "passes": 2,
+  "p2_clear": 1,
+  "batch": 1,
+  "rope_warp": true,
+  "packer": "adaptive_nonuniform_384",
+  "focus": 128,
+  "gpu_index": 0
+ },
+ "eval_docs": 100,
+ "val_docs": 20,
+ "taus": [
+  0.5,
+  0.35,
+  0.25,
+  0.15,
+  0.1,
+  0.05
+ ],
+ "step1_threshold_calibration": {
+  "Teacher (uncompressed)": {
+   "selected_tau": 0.5,
+   "youden_tau": 0.5,
+   "val20": {
+    "fn": 0,
+    "fp": 0,
+    "recall": 100.0,
+    "precision": 100.0,
+    "gold": 100.0
+   },
+   "val20_youden": {
+    "tau": 0.5,
+    "fn": 0,
+    "fp": 0,
+    "gold": 100.0
+   },
+   "val20_curve": [
+    {
+     "tau": 0.5,
+     "tp": 10,
+     "fp": 0,
+     "tn": 10,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 100.0,
+     "gold": 100.0
+    },
+    {
+     "tau": 0.35,
+     "tp": 10,
+     "fp": 0,
+     "tn": 10,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 100.0,
+     "gold": 100.0
+    },
+    {
+     "tau": 0.25,
+     "tp": 10,
+     "fp": 0,
+     "tn": 10,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 100.0,
+     "gold": 100.0
+    },
+    {
+     "tau": 0.15,
+     "tp": 10,
+     "fp": 0,
+     "tn": 10,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 100.0,
+     "gold": 100.0
+    },
+    {
+     "tau": 0.1,
+     "tp": 10,
+     "fp": 5,
+     "tn": 5,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 66.66666666666667,
+     "gold": 75.0
+    },
+    {
+     "tau": 0.05,
+     "tp": 10,
+     "fp": 7,
+     "tn": 3,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 58.8235294117647,
+     "gold": 65.0
+    }
+   ],
+   "eval100_curve": [
+    {
+     "tau": 0.5,
+     "tp": 46,
+     "fp": 2,
+     "tn": 48,
+     "fn": 4,
+     "n": 100,
+     "recall": 92.0,
+     "precision": 95.83333333333333,
+     "gold": 94.0
+    },
+    {
+     "tau": 0.35,
+     "tp": 47,
+     "fp": 4,
+     "tn": 46,
+     "fn": 3,
+     "n": 100,
+     "recall": 94.0,
+     "precision": 92.15686274509804,
+     "gold": 93.0
+    },
+    {
+     "tau": 0.25,
+     "tp": 48,
+     "fp": 6,
+     "tn": 44,
+     "fn": 2,
+     "n": 100,
+     "recall": 96.0,
+     "precision": 88.88888888888889,
+     "gold": 92.0
+    },
+    {
+     "tau": 0.15,
+     "tp": 50,
+     "fp": 13,
+     "tn": 37,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 79.36507936507937,
+     "gold": 87.0
+    },
+    {
+     "tau": 0.1,
+     "tp": 50,
+     "fp": 21,
+     "tn": 29,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 70.4225352112676,
+     "gold": 79.0
+    },
+    {
+     "tau": 0.05,
+     "tp": 50,
+     "fp": 36,
+     "tn": 14,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 58.13953488372093,
+     "gold": 64.0
+    }
+   ],
+   "eval100_selected": {
+    "tau": 0.5,
+    "tp": 46,
+    "fp": 2,
+    "tn": 48,
+    "fn": 4,
+    "n": 100,
+    "recall": 92.0,
+    "precision": 95.83333333333333,
+    "gold": 94.0
+   },
+   "teacher_agree_at_tau": 100.0,
+   "per_rep_fn": null
+  },
+  "b32_mean_256_128 Explicit": {
+   "selected_tau": 0.35,
+   "youden_tau": 0.35,
+   "val20": {
+    "fn": 0,
+    "fp": 2,
+    "recall": 100.0,
+    "precision": 83.33333333333333,
+    "gold": 90.0
+   },
+   "val20_youden": {
+    "tau": 0.35,
+    "fn": 0,
+    "fp": 2,
+    "gold": 90.0
+   },
+   "val20_curve": [
+    {
+     "tau": 0.5,
+     "tp": 7,
+     "fp": 0,
+     "tn": 10,
+     "fn": 3,
+     "n": 20,
+     "recall": 70.0,
+     "precision": 100.0,
+     "gold": 85.0
+    },
+    {
+     "tau": 0.35,
+     "tp": 10,
+     "fp": 2,
+     "tn": 8,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 83.33333333333333,
+     "gold": 90.0
+    },
+    {
+     "tau": 0.25,
+     "tp": 10,
+     "fp": 5,
+     "tn": 5,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 66.66666666666667,
+     "gold": 75.0
+    },
+    {
+     "tau": 0.15,
+     "tp": 10,
+     "fp": 6,
+     "tn": 4,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 62.5,
+     "gold": 70.0
+    },
+    {
+     "tau": 0.1,
+     "tp": 10,
+     "fp": 7,
+     "tn": 3,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 58.8235294117647,
+     "gold": 65.0
+    },
+    {
+     "tau": 0.05,
+     "tp": 10,
+     "fp": 9,
+     "tn": 1,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 52.63157894736842,
+     "gold": 55.0
+    }
+   ],
+   "eval100_curve": [
+    {
+     "tau": 0.5,
+     "tp": 38,
+     "fp": 2,
+     "tn": 48,
+     "fn": 12,
+     "n": 100,
+     "recall": 76.0,
+     "precision": 95.0,
+     "gold": 86.0
+    },
+    {
+     "tau": 0.35,
+     "tp": 48,
+     "fp": 14,
+     "tn": 36,
+     "fn": 2,
+     "n": 100,
+     "recall": 96.0,
+     "precision": 77.41935483870968,
+     "gold": 84.0
+    },
+    {
+     "tau": 0.25,
+     "tp": 49,
+     "fp": 28,
+     "tn": 22,
+     "fn": 1,
+     "n": 100,
+     "recall": 98.0,
+     "precision": 63.63636363636363,
+     "gold": 71.0
+    },
+    {
+     "tau": 0.15,
+     "tp": 49,
+     "fp": 39,
+     "tn": 11,
+     "fn": 1,
+     "n": 100,
+     "recall": 98.0,
+     "precision": 55.68181818181818,
+     "gold": 60.0
+    },
+    {
+     "tau": 0.1,
+     "tp": 50,
+     "fp": 45,
+     "tn": 5,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 52.63157894736842,
+     "gold": 55.0
+    },
+    {
+     "tau": 0.05,
+     "tp": 50,
+     "fp": 48,
+     "tn": 2,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 51.02040816326531,
+     "gold": 52.0
+    }
+   ],
+   "eval100_selected": {
+    "tau": 0.35,
+    "tp": 48,
+    "fp": 14,
+    "tn": 36,
+    "fn": 2,
+    "n": 100,
+    "recall": 96.0,
+    "precision": 77.41935483870968,
+    "gold": 84.0
+   },
+   "teacher_agree_at_tau": 82.0,
+   "per_rep_fn": [
+    2,
+    4,
+    2
+   ]
+  },
+  "b32_mean_256_128 Dual-Pass": {
+   "selected_tau": 0.35,
+   "youden_tau": 0.35,
+   "val20": {
+    "fn": 0,
+    "fp": 5,
+    "recall": 100.0,
+    "precision": 66.66666666666667,
+    "gold": 75.0
+   },
+   "val20_youden": {
+    "tau": 0.35,
+    "fn": 0,
+    "fp": 5,
+    "gold": 75.0
+   },
+   "val20_curve": [
+    {
+     "tau": 0.5,
+     "tp": 9,
+     "fp": 4,
+     "tn": 6,
+     "fn": 1,
+     "n": 20,
+     "recall": 90.0,
+     "precision": 69.23076923076923,
+     "gold": 75.0
+    },
+    {
+     "tau": 0.35,
+     "tp": 10,
+     "fp": 5,
+     "tn": 5,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 66.66666666666667,
+     "gold": 75.0
+    },
+    {
+     "tau": 0.25,
+     "tp": 10,
+     "fp": 6,
+     "tn": 4,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 62.5,
+     "gold": 70.0
+    },
+    {
+     "tau": 0.15,
+     "tp": 10,
+     "fp": 7,
+     "tn": 3,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 58.8235294117647,
+     "gold": 65.0
+    },
+    {
+     "tau": 0.1,
+     "tp": 10,
+     "fp": 8,
+     "tn": 2,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 55.55555555555556,
+     "gold": 60.0
+    },
+    {
+     "tau": 0.05,
+     "tp": 10,
+     "fp": 10,
+     "tn": 0,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    }
+   ],
+   "eval100_curve": [
+    {
+     "tau": 0.5,
+     "tp": 42,
+     "fp": 9,
+     "tn": 41,
+     "fn": 8,
+     "n": 100,
+     "recall": 84.0,
+     "precision": 82.3529411764706,
+     "gold": 83.0
+    },
+    {
+     "tau": 0.35,
+     "tp": 47,
+     "fp": 17,
+     "tn": 33,
+     "fn": 3,
+     "n": 100,
+     "recall": 94.0,
+     "precision": 73.4375,
+     "gold": 80.0
+    },
+    {
+     "tau": 0.25,
+     "tp": 49,
+     "fp": 28,
+     "tn": 22,
+     "fn": 1,
+     "n": 100,
+     "recall": 98.0,
+     "precision": 63.63636363636363,
+     "gold": 71.0
+    },
+    {
+     "tau": 0.15,
+     "tp": 50,
+     "fp": 39,
+     "tn": 11,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 56.17977528089887,
+     "gold": 61.0
+    },
+    {
+     "tau": 0.1,
+     "tp": 50,
+     "fp": 46,
+     "tn": 4,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 52.083333333333336,
+     "gold": 54.0
+    },
+    {
+     "tau": 0.05,
+     "tp": 50,
+     "fp": 49,
+     "tn": 1,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 50.505050505050505,
+     "gold": 51.0
+    }
+   ],
+   "eval100_selected": {
+    "tau": 0.35,
+    "tp": 47,
+    "fp": 17,
+    "tn": 33,
+    "fn": 3,
+    "n": 100,
+    "recall": 94.0,
+    "precision": 73.4375,
+    "gold": 80.0
+   },
+   "teacher_agree_at_tau": 78.0,
+   "per_rep_fn": [
+    2,
+    2
+   ]
+  },
+  "b64_hyb_256_128 Explicit": {
+   "selected_tau": 0.25,
+   "youden_tau": 0.5,
+   "val20": {
+    "fn": 0,
+    "fp": 3,
+    "recall": 100.0,
+    "precision": 76.92307692307692,
+    "gold": 85.0
+   },
+   "val20_youden": {
+    "tau": 0.5,
+    "fn": 1,
+    "fp": 0,
+    "gold": 95.0
+   },
+   "val20_curve": [
+    {
+     "tau": 0.5,
+     "tp": 9,
+     "fp": 0,
+     "tn": 10,
+     "fn": 1,
+     "n": 20,
+     "recall": 90.0,
+     "precision": 100.0,
+     "gold": 95.0
+    },
+    {
+     "tau": 0.35,
+     "tp": 9,
+     "fp": 2,
+     "tn": 8,
+     "fn": 1,
+     "n": 20,
+     "recall": 90.0,
+     "precision": 81.81818181818181,
+     "gold": 85.0
+    },
+    {
+     "tau": 0.25,
+     "tp": 10,
+     "fp": 3,
+     "tn": 7,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 76.92307692307692,
+     "gold": 85.0
+    },
+    {
+     "tau": 0.15,
+     "tp": 10,
+     "fp": 5,
+     "tn": 5,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 66.66666666666667,
+     "gold": 75.0
+    },
+    {
+     "tau": 0.1,
+     "tp": 10,
+     "fp": 8,
+     "tn": 2,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 55.55555555555556,
+     "gold": 60.0
+    },
+    {
+     "tau": 0.05,
+     "tp": 10,
+     "fp": 10,
+     "tn": 0,
+     "fn": 0,
+     "n": 20,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    }
+   ],
+   "eval100_curve": [
+    {
+     "tau": 0.5,
+     "tp": 36,
+     "fp": 3,
+     "tn": 47,
+     "fn": 14,
+     "n": 100,
+     "recall": 72.0,
+     "precision": 92.3076923076923,
+     "gold": 83.0
+    },
+    {
+     "tau": 0.35,
+     "tp": 41,
+     "fp": 12,
+     "tn": 38,
+     "fn": 9,
+     "n": 100,
+     "recall": 82.0,
+     "precision": 77.35849056603773,
+     "gold": 79.0
+    },
+    {
+     "tau": 0.25,
+     "tp": 44,
+     "fp": 22,
+     "tn": 28,
+     "fn": 6,
+     "n": 100,
+     "recall": 88.0,
+     "precision": 66.66666666666667,
+     "gold": 72.0
+    },
+    {
+     "tau": 0.15,
+     "tp": 49,
+     "fp": 31,
+     "tn": 19,
+     "fn": 1,
+     "n": 100,
+     "recall": 98.0,
+     "precision": 61.25,
+     "gold": 68.0
+    },
+    {
+     "tau": 0.1,
+     "tp": 50,
+     "fp": 38,
+     "tn": 12,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 56.81818181818182,
+     "gold": 62.0
+    },
+    {
+     "tau": 0.05,
+     "tp": 50,
+     "fp": 48,
+     "tn": 2,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 51.02040816326531,
+     "gold": 52.0
+    }
+   ],
+   "eval100_selected": {
+    "tau": 0.25,
+    "tp": 44,
+    "fp": 22,
+    "tn": 28,
+    "fn": 6,
+    "n": 100,
+    "recall": 88.0,
+    "precision": 66.66666666666667,
+    "gold": 72.0
+   },
+   "teacher_agree_at_tau": 70.0,
+   "per_rep_fn": [
+    5,
+    5,
+    6
+   ]
+  }
+ },
+ "step2_policy_arms": {
+  "A": {
+   "Teacher (uncompressed)": {
+    "m": {
+     "tau": 0.5,
+     "tp": 49,
+     "fp": 3,
+     "tn": 47,
+     "fn": 1,
+     "n": 100,
+     "recall": 98.0,
+     "precision": 94.23076923076923,
+     "gold": 96.0
+    },
+    "kl": null,
+    "ms": null,
+    "agree": 100.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 49,
+      "fp": 3,
+      "tn": 47,
+      "fn": 1,
+      "n": 100,
+      "recall": 98.0,
+      "precision": 94.23076923076923,
+      "gold": 96.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 50,
+      "fp": 17,
+      "tn": 33,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 74.6268656716418,
+      "gold": 83.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 50,
+      "fp": 23,
+      "tn": 27,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 68.4931506849315,
+      "gold": 77.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 50,
+      "fp": 30,
+      "tn": 20,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 62.5,
+      "gold": 70.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 38,
+      "tn": 12,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 56.81818181818182,
+      "gold": 62.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 47,
+      "tn": 3,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 51.54639175257732,
+      "gold": 53.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 1,
+      "fp": 3,
+      "gold": 96.0
+     },
+     {
+      "fn": 1,
+      "fp": 3,
+      "gold": 96.0
+     }
+    ]
+   },
+   "b32_mean_256_128 Explicit": {
+    "m": {
+     "tau": 0.5,
+     "tp": 31,
+     "fp": 0,
+     "tn": 50,
+     "fn": 19,
+     "n": 100,
+     "recall": 62.0,
+     "precision": 100.0,
+     "gold": 81.0
+    },
+    "kl": 0.6234189695,
+    "ms": 374.869,
+    "agree": 77.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 31,
+      "fp": 0,
+      "tn": 50,
+      "fn": 19,
+      "n": 100,
+      "recall": 62.0,
+      "precision": 100.0,
+      "gold": 81.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 40,
+      "fp": 5,
+      "tn": 45,
+      "fn": 10,
+      "n": 100,
+      "recall": 80.0,
+      "precision": 88.88888888888889,
+      "gold": 85.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 47,
+      "fp": 22,
+      "tn": 28,
+      "fn": 3,
+      "n": 100,
+      "recall": 94.0,
+      "precision": 68.1159420289855,
+      "gold": 75.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 50,
+      "fp": 35,
+      "tn": 15,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 58.8235294117647,
+      "gold": 65.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 45,
+      "tn": 5,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 52.63157894736842,
+      "gold": 55.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 17,
+      "fp": 0,
+      "gold": 83.0
+     },
+     {
+      "fn": 24,
+      "fp": 0,
+      "gold": 76.0
+     }
+    ]
+   },
+   "b32_mean_256_128 Dual-Pass": {
+    "m": {
+     "tau": 0.5,
+     "tp": 42,
+     "fp": 7,
+     "tn": 43,
+     "fn": 8,
+     "n": 100,
+     "recall": 84.0,
+     "precision": 85.71428571428571,
+     "gold": 85.0
+    },
+    "kl": 0.92392206,
+    "ms": 374.657,
+    "agree": 83.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 42,
+      "fp": 7,
+      "tn": 43,
+      "fn": 8,
+      "n": 100,
+      "recall": 84.0,
+      "precision": 85.71428571428571,
+      "gold": 85.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 48,
+      "fp": 15,
+      "tn": 35,
+      "fn": 2,
+      "n": 100,
+      "recall": 96.0,
+      "precision": 76.19047619047619,
+      "gold": 83.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 50,
+      "fp": 25,
+      "tn": 25,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 66.66666666666667,
+      "gold": 75.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 50,
+      "fp": 37,
+      "tn": 13,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 57.47126436781609,
+      "gold": 63.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 42,
+      "tn": 8,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 54.34782608695652,
+      "gold": 58.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 48,
+      "tn": 2,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 51.02040816326531,
+      "gold": 52.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 9,
+      "fp": 5,
+      "gold": 86.0
+     },
+     {
+      "fn": 14,
+      "fp": 6,
+      "gold": 80.0
+     }
+    ]
+   },
+   "b64_hyb_256_128 Explicit": {
+    "m": {
+     "tau": 0.5,
+     "tp": 44,
+     "fp": 21,
+     "tn": 29,
+     "fn": 6,
+     "n": 100,
+     "recall": 88.0,
+     "precision": 67.6923076923077,
+     "gold": 73.0
+    },
+    "kl": 0.3430485125,
+    "ms": 371.1485,
+    "agree": 71.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 44,
+      "fp": 21,
+      "tn": 29,
+      "fn": 6,
+      "n": 100,
+      "recall": 88.0,
+      "precision": 67.6923076923077,
+      "gold": 73.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 49,
+      "fp": 36,
+      "tn": 14,
+      "fn": 1,
+      "n": 100,
+      "recall": 98.0,
+      "precision": 57.64705882352941,
+      "gold": 63.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 50,
+      "fp": 42,
+      "tn": 8,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 54.34782608695652,
+      "gold": 58.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 50,
+      "fp": 47,
+      "tn": 3,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 51.54639175257732,
+      "gold": 53.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 49,
+      "tn": 1,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.505050505050505,
+      "gold": 51.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 6,
+      "fp": 14,
+      "gold": 80.0
+     },
+     {
+      "fn": 5,
+      "fp": 27,
+      "gold": 68.0
+     }
+    ]
+   },
+   "b64_hyb_256_128 Dual-Pass": {
+    "m": {
+     "tau": 0.5,
+     "tp": 41,
+     "fp": 10,
+     "tn": 40,
+     "fn": 9,
+     "n": 100,
+     "recall": 82.0,
+     "precision": 80.3921568627451,
+     "gold": 81.0
+    },
+    "kl": 0.83606336,
+    "ms": 372.6785,
+    "agree": 77.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 41,
+      "fp": 10,
+      "tn": 40,
+      "fn": 9,
+      "n": 100,
+      "recall": 82.0,
+      "precision": 80.3921568627451,
+      "gold": 81.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 47,
+      "fp": 16,
+      "tn": 34,
+      "fn": 3,
+      "n": 100,
+      "recall": 94.0,
+      "precision": 74.60317460317461,
+      "gold": 81.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 49,
+      "fp": 23,
+      "tn": 27,
+      "fn": 1,
+      "n": 100,
+      "recall": 98.0,
+      "precision": 68.05555555555556,
+      "gold": 76.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 49,
+      "fp": 34,
+      "tn": 16,
+      "fn": 1,
+      "n": 100,
+      "recall": 98.0,
+      "precision": 59.036144578313255,
+      "gold": 65.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 39,
+      "tn": 11,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 56.17977528089887,
+      "gold": 61.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 44,
+      "tn": 6,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 53.191489361702125,
+      "gold": 56.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 9,
+      "fp": 10,
+      "gold": 81.0
+     },
+     {
+      "fn": 11,
+      "fp": 11,
+      "gold": 78.0
+     }
+    ]
+   }
+  },
+  "B": {
+   "Teacher (uncompressed)": {
+    "m": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 49,
+     "tn": 1,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 50.505050505050505,
+     "gold": 51.0
+    },
+    "kl": null,
+    "ms": null,
+    "agree": 100.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 50,
+      "fp": 49,
+      "tn": 1,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.505050505050505,
+      "gold": 51.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 0,
+      "fp": 49,
+      "gold": 51.0
+     },
+     {
+      "fn": 0,
+      "fp": 49,
+      "gold": 51.0
+     }
+    ]
+   },
+   "b32_mean_256_128 Explicit": {
+    "m": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 48,
+     "tn": 2,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 51.02040816326531,
+     "gold": 52.0
+    },
+    "kl": 0.3791061145,
+    "ms": 414.7115,
+    "agree": 97.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 50,
+      "fp": 48,
+      "tn": 2,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 51.02040816326531,
+      "gold": 52.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 0,
+      "fp": 47,
+      "gold": 53.0
+     },
+     {
+      "fn": 0,
+      "fp": 48,
+      "gold": 52.0
+     }
+    ]
+   },
+   "b32_mean_256_128 Dual-Pass": {
+    "m": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 49,
+     "tn": 1,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 50.505050505050505,
+     "gold": 51.0
+    },
+    "kl": 0.3393649985,
+    "ms": 374.097,
+    "agree": 98.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 50,
+      "fp": 49,
+      "tn": 1,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.505050505050505,
+      "gold": 51.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 0,
+      "fp": 48,
+      "gold": 52.0
+     },
+     {
+      "fn": 0,
+      "fp": 49,
+      "gold": 51.0
+     }
+    ]
+   },
+   "b64_hyb_256_128 Explicit": {
+    "m": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 50,
+     "tn": 0,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    },
+    "kl": 0.38044696,
+    "ms": 409.863,
+    "agree": 99.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 0,
+      "fp": 50,
+      "gold": 50.0
+     }
+    ]
+   },
+   "b64_hyb_256_128 Dual-Pass": {
+    "m": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 50,
+     "tn": 0,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    },
+    "kl": 0.538287935,
+    "ms": 371.074,
+    "agree": 99.0,
+    "curve": [
+     {
+      "tau": 0.5,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.35,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.25,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.15,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.1,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     },
+     {
+      "tau": 0.05,
+      "tp": 50,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "n": 100,
+      "recall": 100.0,
+      "precision": 50.0,
+      "gold": 50.0
+     }
+    ],
+    "per_rep": [
+     {
+      "fn": 0,
+      "fp": 50,
+      "gold": 50.0
+     }
+    ]
+   }
+  }
+ },
+ "step2b_policy_calibrated": {
+  "A": {
+   "Teacher (uncompressed)": {
+    "tau": 0.5,
+    "val20": {
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0,
+     "gold": 100.0
+    },
+    "eval100": {
+     "tau": 0.5,
+     "tp": 49,
+     "fp": 3,
+     "tn": 47,
+     "fn": 1,
+     "n": 100,
+     "recall": 98.0,
+     "precision": 94.23076923076923,
+     "gold": 96.0
+    },
+    "teacher_agree_at_tau": 100.0
+   },
+   "b32_mean_256_128 Explicit": {
+    "tau": 0.25,
+    "val20": {
+     "fn": 0,
+     "fp": 6,
+     "recall": 100.0,
+     "precision": 62.5,
+     "gold": 70.0
+    },
+    "eval100": {
+     "tau": 0.25,
+     "tp": 47,
+     "fp": 22,
+     "tn": 28,
+     "fn": 3,
+     "n": 100,
+     "recall": 94.0,
+     "precision": 68.1159420289855,
+     "gold": 75.0
+    },
+    "teacher_agree_at_tau": 75.0
+   },
+   "b32_mean_256_128 Dual-Pass": {
+    "tau": 0.5,
+    "val20": {
+     "fn": 0,
+     "fp": 0,
+     "recall": 100.0,
+     "precision": 100.0,
+     "gold": 100.0
+    },
+    "eval100": {
+     "tau": 0.5,
+     "tp": 42,
+     "fp": 7,
+     "tn": 43,
+     "fn": 8,
+     "n": 100,
+     "recall": 84.0,
+     "precision": 85.71428571428571,
+     "gold": 85.0
+    },
+    "teacher_agree_at_tau": 83.0
+   },
+   "b64_hyb_256_128 Explicit": {
+    "tau": 0.35,
+    "val20": {
+     "fn": 0,
+     "fp": 9,
+     "recall": 100.0,
+     "precision": 52.63157894736842,
+     "gold": 55.0
+    },
+    "eval100": {
+     "tau": 0.35,
+     "tp": 49,
+     "fp": 36,
+     "tn": 14,
+     "fn": 1,
+     "n": 100,
+     "recall": 98.0,
+     "precision": 57.64705882352941,
+     "gold": 63.0
+    },
+    "teacher_agree_at_tau": 63.0
+   },
+   "b64_hyb_256_128 Dual-Pass": {
+    "tau": 0.35,
+    "val20": {
+     "fn": 0,
+     "fp": 2,
+     "recall": 100.0,
+     "precision": 83.33333333333333,
+     "gold": 90.0
+    },
+    "eval100": {
+     "tau": 0.35,
+     "tp": 47,
+     "fp": 16,
+     "tn": 34,
+     "fn": 3,
+     "n": 100,
+     "recall": 94.0,
+     "precision": 74.60317460317461,
+     "gold": 81.0
+    },
+    "teacher_agree_at_tau": 79.0
+   }
+  },
+  "B": {
+   "Teacher (uncompressed)": {
+    "tau": 0.5,
+    "val20": {
+     "fn": 0,
+     "fp": 10,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    },
+    "eval100": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 49,
+     "tn": 1,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 50.505050505050505,
+     "gold": 51.0
+    },
+    "teacher_agree_at_tau": 100.0
+   },
+   "b32_mean_256_128 Explicit": {
+    "tau": 0.5,
+    "val20": {
+     "fn": 0,
+     "fp": 10,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    },
+    "eval100": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 48,
+     "tn": 2,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 51.02040816326531,
+     "gold": 52.0
+    },
+    "teacher_agree_at_tau": 97.0
+   },
+   "b32_mean_256_128 Dual-Pass": {
+    "tau": 0.5,
+    "val20": {
+     "fn": 0,
+     "fp": 9,
+     "recall": 100.0,
+     "precision": 52.63157894736842,
+     "gold": 55.0
+    },
+    "eval100": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 49,
+     "tn": 1,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 50.505050505050505,
+     "gold": 51.0
+    },
+    "teacher_agree_at_tau": 98.0
+   },
+   "b64_hyb_256_128 Explicit": {
+    "tau": 0.5,
+    "val20": {
+     "fn": 0,
+     "fp": 10,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    },
+    "eval100": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 50,
+     "tn": 0,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    },
+    "teacher_agree_at_tau": 99.0
+   },
+   "b64_hyb_256_128 Dual-Pass": {
+    "tau": 0.5,
+    "val20": {
+     "fn": 0,
+     "fp": 10,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    },
+    "eval100": {
+     "tau": 0.5,
+     "tp": 50,
+     "fp": 50,
+     "tn": 0,
+     "fn": 0,
+     "n": 100,
+     "recall": 100.0,
+     "precision": 50.0,
+     "gold": 50.0
+    },
+    "teacher_agree_at_tau": 99.0
+   }
+  }
+ },
+ "summary": {
+  "question": "Does writing a false-negative-averse policy into the rules (variant A) or into the DECISION suffix (variant B) achieve near-zero FN at acceptable FP cost, and how does it compare with pure threshold calibration on the original rules?",
+  "answer": "Threshold calibration on the original rules is the only arm that buys recall cheaply: b32_mean_256_128 Explicit at tau=0.35 reaches 96% recall (FN 2/50) at 28% FP (14/50), gold 84%, the best measured FN/FP knee. Variant A works on the uncompressed teacher (98% recall, FN 1, FP 3, gold 96%) but does not transfer through the 384-slot compressor: it degrades b32 Explicit (FN 12 -> 19), leaves b32 Dual-Pass at FN 8, and only moves b64 Hybrid along its existing ROC (FN 14 -> 6 at FP 3 -> 21). Variant B collapses every arm to yes-always: 100% recall with 49/50 FP and gold 51%, statistically indistinguishable from a trivial reject-all classifier.",
+  "reject_all_reference": {
+   "gold": 50.0,
+   "recall": 100.0,
+   "fp": 50,
+   "precision": 50.0
+  },
+  "best_recall_arm": {
+   "arm": "b32_mean_256_128 Explicit, original rules",
+   "tau": 0.35,
+   "fn": 2,
+   "fp": 14,
+   "gold": 84.0,
+   "per_process_fn": [
+    2,
+    4,
+    2
+   ]
+  },
+  "best_teacher_arm": {
+   "arm": "Uncompressed teacher, variant A",
+   "tau": 0.5,
+   "fn": 1,
+   "fp": 3,
+   "gold": 96.0,
+   "note": "identical in 2 processes"
+  },
+  "variantB_yes_rate_pct": {
+   "teacher": 99.0,
+   "b32_explicit": 98.0
+  },
+  "caveats": [
+   "calib_val20 has only 10 violations, so a val-FN=0 criterion has coarse resolution (Wilson 95% CI for the true FN rate at 0/10 is 0-26%); the full eval100 curves are reported.",
+   "Variant A Dual-Pass was perfectly separated on val20 at tau=0.5 (min violation p=0.558) yet still lost 8 of 50 eval100 violations at that tau - val20 is too easy for the dual arm.",
+   "Compressed arms have large cross-process noise (mean |d p| 0.08, max 0.38 on the same doc); teacher p(Yes) is bit-identical across processes. FN differences of 1-3 posts are not significant; the b32 policy arms were replicated twice.",
+   "KL is only comparable within a variant (each variant has its own teacher distribution).",
+   "Variant B adds ~85 tokens to the raw suffix; in Dual-Pass that instruction occupies most of the 128-token focus window, so post-tail coverage is also reduced.",
+   "Variant B replication covered b32_mean_256_128 only; b64_hyb_256_128 policy rows are single-process (their saturation matches the b32 arms exactly)."
+  ]
+ },
+ "notes": [
+  "Step 1 probabilities are Phase 3 per-doc p(Yes); explicit arms averaged over 3 independent processes, dual arm over 2. Thresholds chosen on calib_val20 (disjoint from eval100) by minimising FN, then preferring the larger tau.",
+  "Step 2 policy arms measured at tau=0.50 because the prompt, not the threshold, carries the false-negative-averse instruction.",
+  "KL for dual arms is from the p3dual JSON aggregates (per-doc KL not written in Phase 3)."
+ ],
+ "data_note": "Post texts, labels and teacher logits are not redistributed."
+}

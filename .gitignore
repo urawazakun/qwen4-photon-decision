@@ -21,3 +21,8 @@ posts_*.jsonl
 teacher_*.txt
 emb_table.bin
 *.gguf
+
+# Teacher caches and per-document dumps written by the Phase-3 harness
+tc*.tsv
+p3*_perdoc*.csv
+p5_blocks*.csv

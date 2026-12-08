@@ -1,13 +1,19 @@
 # DEPLOY_FOR_LLM — self-contained deployment spec for an autonomous agent
 
 **Audience:** an LLM coding agent (Claude / Gemini / Codex / similar) with shell access, no prior
-context beyond this file. **Goal:** get the PHOTON Decision Model ContextChunker running
-end-to-end on the weights in `weights/`, on Windows or Linux, and produce the same *kind* of
-measurement this repository reports.
+context beyond this file. **Goal:** get the **Phase 3 adaptive non-uniform 384-slot packer**
+(`b32_mean_256_128`, Explicit or Dual-Pass) running end-to-end on the weights in `weights/`, on
+Windows or Linux, and produce the same *kind* of measurement this repository reports.
 
-**Read this first:** this is a **v0.1 preliminary** research release. The compressed path does
-**not** match the uncompressed teacher (80.0 % vs 94.0 % on 100 posts). Deploying it will not give
-you a production-grade classifier. It gives you a fast, reproducible research baseline.
+**Read this first:** this is a **v0.2** research release. The default path is Phase 3: **84.8 ± 2.2 %
+gold** on the author's 100 posts (4 independent processes) against a **94.0 %** uncompressed teacher,
+so a **9.2-point gap remains**. Deploying it will not give you a production-grade classifier. It
+gives you a fast, reproducible research baseline at **~374 ms/post**.
+
+**Scope and standing:** this is an independent clean-room research implementation inspired by
+arXiv:2512.20687. It is **not affiliated with, sponsored by, or endorsed by Fujitsu Limited or the
+PHOTON authors**, and it **grants no third-party patent rights**. MIT covers only this repository's
+own code and weights.
 
 Everything below is verified against the shipped files. Where a step depends on an external
 artifact you must obtain yourself, it is marked **[EXTERNAL]** and comes with an assertion you can
@@ -27,7 +33,7 @@ run to confirm you have the right thing.
 | 6 | Verify weight hashes | sha256 matches §2 |
 | 7 | Prepare `data/` (rules + posts) | `wc -c data/rules_full.txt` > 200 |
 | 8 | `--mode precompute` | `work/emb_table.bin` exists |
-| 9 | `--mode qgsweep` with the mandatory flags | per-variant line printed |
+| 9 | `--mode p3rep` with the mandatory flags (Explicit), or `--mode p3dual` (no boundary) | per-variant line printed |
 | 10 | Validate the output JSON | `teacher_gold_pct`, `variants[]` present |
 
 ---
@@ -37,11 +43,13 @@ run to confirm you have the right thing.
 | Item | Value |
 |---|---|
 | Backbone | `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS`, 3.0625 bpw, 40 layers (30 GDN + 10 full attention), `n_embd=2048`, `n_vocab=248320`, 2 GGUF shards |
-| Compression | 6,172-token rule document → 384 pooled slots (+ optional 48/96-token raw skip lane); the dynamic post/question suffix stays as **raw tokens** |
-| Positions | pooled slot *j* is placed at the integer centroid of the real-token span it absorbed; raw tokens keep their true positions |
+| Packer (default) | **adaptive non-uniform 384**: 256 raw tokens (32-token blocks scored by *mean* cosine) + 128 mean-pooled overview vectors, plus the untouched raw suffix |
+| Packer (alt) | **Dual-Pass**: no caller-supplied boundary; the trailing 128 tokens are auto-extracted as the focus query, everything before it is compressed |
+| Positions | raw tokens keep their true positions; an overview slot sits at the integer centroid of the span it absorbed (RoPE warp) |
 | Readout | final token of the suffix — the same position at which the teacher reads p(Yes) |
-| Cost | 316–403 ms/post vs 4,897–6,448 ms/post uncompressed |
-| Accuracy | 77–80 % gold on the author's 100 posts vs 94.0 % for the uncompressed teacher |
+| Cost | 374 ms/post vs 4,897–6,448 ms/post uncompressed |
+| Accuracy | 84.8 ± 2.2 % gold (4 processes) on the author's 100 posts; Dual-Pass 83.5 % with FN 7.5/50. Uncompressed teacher 94.0 % |
+| Decision rule | p(Yes) >= 0.50 by default; **tau = 0.35** (fn-cost 2) when false negatives matter more than false positives |
 
 **Terminology:** in this project the model is always called the **Decision Model** (決定モデル).
 Do not rename it in generated artifacts.
@@ -169,7 +177,7 @@ cmake --build build-llama -j"$(nproc)"
 
 `CMAKE_CUDA_ARCHITECTURES=70` is for V100. On Ampere/Ada use `80`/`86`/`89`; on Hopper `90`.
 Everything else is unchanged. A CPU-only build works functionally but the per-post times in this
-repo (316–403 ms) assume a V100 and will not reproduce.
+repo (374 ms for the Phase-3 packer) assume a V100 and will not reproduce.
 
 ### 5.2 Build the harness
 
@@ -179,7 +187,7 @@ somewhere else):
 ```bat
 cl /nologo /O2 /EHsc /std:c++17 /MD /openmp /W3 ^
   /I llama.cpp\include /I llama.cpp\ggml\include /I src ^
-  src\phase2_harness.cpp /Fo:work\p2.obj /Fe:work\phase2_harness.exe ^
+  src\phase3_adaptive.cpp /Fo:work\p3.obj /Fe:work\phase3_adaptive.exe ^
   /link /LIBPATH:build-llama\src\Release ^
         /LIBPATH:build-llama\ggml\src\Release ^
         /LIBPATH:build-llama\ggml\src\ggml-cuda\Release ^
@@ -191,7 +199,7 @@ Linux:
 
 ```bash
 g++ -O2 -std=c++17 -fopenmp -I llama.cpp/include -I llama.cpp/ggml/include -I src \
-  src/phase2_harness.cpp -o work/phase2_harness \
+  src/phase3_adaptive.cpp -o work/phase3_adaptive \
   $(find build-llama -name 'libllama.a' -o -name 'libggml.a' -o -name 'libggml-base.a' \
       -o -name 'libggml-cpu.a' -o -name 'libggml-cuda.a' | tr '\n' ' ') \
   -lcudart -lcublas -lcublasLt -lpthread -ldl -lm
@@ -199,10 +207,13 @@ g++ -O2 -std=c++17 -fopenmp -I llama.cpp/include -I llama.cpp/ggml/include -I sr
 
 Notes that save time:
 
-- `src/phase2_harness.cpp` `#include`s `phase2_sidecar.h` and `phase2_modes.inc` **by relative
-  name** — they must stay next to it in `src/` (they do; do not move them).
-- `src/exp4_query_guided.cpp` and `src/uc_rope_warp.cpp` are standalone Phase-1 harnesses and
-  build the same way (drop `-I src`, point at the one file). They produce the Phase-1 numbers.
+- `src/phase3_adaptive.cpp` `#include`s `phase2_sidecar.h` and `phase3_modes.inc` **by relative
+  name** — they must stay next to it in `src/` (they do; do not move them). It is one translation
+  unit: `src/phase3_adaptive.cpp` alone is the Phase-3 harness; it also carries the chunker
+  probe/precompute/selftest modes and the Phase-1 `qgeval` path.
+- `src/phase2_harness.cpp` is the Phase-2-only harness (it `#include`s `phase2_modes.inc`) and
+  builds the same way. `src/exp4_query_guided.cpp` and `src/uc_rope_warp.cpp` are standalone
+  Phase-1 harnesses (drop `-I src`, point at the one file).
 - If `libggml-cuda.a` is the only missing symbol source, confirm CUDA was actually found:
   `grep GGML_CUDA build-llama/CMakeCache.txt` → `GGML_CUDA:BOOL=ON`.
 
@@ -223,14 +234,20 @@ out/                      your result JSONs
 `expect` is compared **literally**: `"violation"` means the positive class; any other value is
 treated as clean. `id` is used in the prompt and must be unique. `text` is the post body.
 
-Create a minimal variant file for the sweep (tab-separated; the `#` header line is optional):
+Create a minimal variant file (whitespace-separated; `#` comment lines are skipped). The columns are
+`name bs score raw total [beta] [alpha] [strict]`:
 
 ```
-# name	alpha	skip	budget(0=strict384 total,1=384 pooled+skip,2=256 pooled+skip)	warp
-p384_a16_k96_w1	16	96	1	1
-p256_a16_k48_w1	16	48	2	1
-s384_a16_k48_w1	16	48	0	1
+# name              bs  score   raw  total  [beta] [alpha] [strict]
+b32_mean_256_128    32  mean    256  384
+b32_mean_192_192    32  mean    192  384
+b64_hyb_256_128     64  hybrid  256  384    1.0
 ```
+
+`total` is the **prefix** budget in slots (384 here); the raw suffix is added on top. `score` is
+`mean`, `max`, `hybrid` or `custom`. Only `mean` is worth using: `max` lets one spuriously similar
+token dominate a block and selects decoy spans (54–75 % gold in the sweep), while `hybrid` reaches
+the best KL (~0.27) but only Phase-2-level gold (~78 %).
 
 ---
 
@@ -255,9 +272,10 @@ Measured on the same slot list and the same weights:
 | 512 | 0.1768 | 0.3364 | **0.215** |
 | 1024 | 0.2224 | 0.3510 | 0.000 |
 
-The largest slot count these configurations produce is 915, so **`--ubatch 1024`** makes every
-compressed sequence a single ubatch. If you change `--qg-slots`/budget, recompute the maximum
-slot count and raise `--ubatch` above it.
+The Phase-3 configurations emit ~494 slots on average (384 prefix slots + a ~130-token suffix), so
+**`--ubatch 1024`** keeps every compressed sequence in a single ubatch. This is the same constraint
+that forced 1024 in Phase 2, where the largest variant reached 915 slots. If your suffix is long
+or you raise the prefix budget, recompute the maximum slot count and raise `--ubatch` above it.
 
 ### 7.2 `--p2-clear 1`
 
@@ -287,6 +305,32 @@ the mixed embedding+token batch. Practical consequences:
 - run each configuration in **≥ 3 separate processes** and report mean `[min–max]`;
 - the process-level noise floor is **±0.06 KL and ±5–8 gold points on 33 posts**;
 - **never** claim a difference smaller than 0.1 KL or ~8 gold points from a single process.
+  The Phase-3 winner is quoted from 4 processes (84 / 88 / 85 / 82).
+
+### 7.6 The decision rule, and tau = 0.35 when FN hurts more
+
+The readout is a single p(Yes). `p >= 0.50` is the default. Phase 4 calibrated the threshold on a
+20-post split disjoint from the 100-post evaluation, choosing the smallest false-negative count
+first and the larger tau second:
+
+| tau | FN/50 | Recall % | FP/50 | Precision % | gold % |
+|---|---|---|---|---|---|
+| 0.50 | 12 | 76.0 | 2 | 95.0 | 86.0 |
+| **0.35** | **2** | **96.0** | 14 | 77.4 | 84.0 |
+| 0.25 | 1 | 98.0 | 28 | 63.6 | 71.0 |
+
+If false negatives are the expensive error, use **tau = 0.35** (`fn-cost 2`): 96.0 % recall at
+14/50 false positives, ~374 ms/post. Below 0.35 the curve buys the last violation with a very large
+FP increase, and at 0.25 gold drops to 71 %. Re-calibrate tau on your own labels; do not port 0.35
+blindly, because it is a property of this quantisation and this prompt, not a constant.
+
+Do **not** try to reach the same operating point by writing the instruction into the text:
+
+- into the **rule body** it works on the uncompressed teacher (FN 1, FP 3) but makes things worse
+  through the packer — FN 12 → 19 at the same tau, because the instruction dilutes like every
+  other clause;
+- into the **DECISION suffix** it collapses every arm including the teacher to "always Yes"
+  (FP 48–50/50, gold 50–51 %, indistinguishable from reject-all).
 
 ---
 
@@ -296,14 +340,14 @@ Set the paths once (all defaults are repo-relative; the CLI flags win):
 
 ```bash
 export DECISION_LAB=.              # repo root
-export DECISION_P2_DIR=data        # where posts_*.jsonl live (or pass absolute --dval)
+export DECISION_P3_DIR=work        # teacher caches and per-doc CSVs (defaults to --dir)
 export MODEL=models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
 ```
 
 ### 8.1 Build the layer-0 embedding table (`--mode precompute`, once)
 
 ```bash
-./work/phase2_harness --mode precompute --gpu-index 0 --ctx 8192 --ubatch 1024 \
+./work/phase3_adaptive --mode precompute --gpu-index 0 --ctx 8192 --ubatch 1024 \
   --model  "$MODEL" \
   --rules  data/rules_full.txt \
   --dir    work \
@@ -324,7 +368,7 @@ measured on a different corpus; if your embedding RMS differs materially the poo
 at the wrong scale. Check it:
 
 ```bash
-./work/phase2_harness --mode precompute ... 2>&1 | grep "rms_ref"
+./work/phase3_adaptive --mode precompute ... 2>&1 | grep "rms_ref"
 ```
 
 A `rms_ref` within ~±20 % of 0.0116447 is fine; far outside that, report the shift instead of
@@ -332,29 +376,49 @@ silently re-normalising.
 
 **Assertion:** `test -s work/emb_table.bin`.
 
-### 8.2 Run the query-guided sweep
+### 8.2 Run the Phase 3 packer (default path)
+
+Explicit (you know where the rules end and the post begins):
 
 ```bash
-DECISION_LAB=. DECISION_P2_DIR=data ./work/phase2_harness \
-  --mode qgsweep --gpu-index 0 \
+DECISION_LAB=. ./work/phase3_adaptive \
+  --mode p3rep --gpu-index 0 \
   --ubatch 1024 --p2-clear 1 --rope-warp --passes 2 --batch 1 \
   --ctx 8192 \
   --model   "$MODEL" \
   --rules   data/rules_full.txt \
   --dir     work \
   --dval    data/posts_eval.jsonl \
-  --variants data/variants_sweep.txt \
-  --init-from weights/best_sidecar_qg.bin \
-  --json    out/sweep.json
+  --variants data/variants_p3.txt \
+  --json    out/phase3.json
 ```
+
+Dual-Pass (no boundary handed in; the trailing 128 tokens are auto-extracted as the focus query):
+
+```bash
+DECISION_LAB=. ./work/phase3_adaptive \
+  --mode p3dual --gpu-index 0 \
+  --ubatch 1024 --p2-clear 1 --rope-warp --passes 2 --batch 1 \
+  --p3-focus 128 \
+  --model   "$MODEL" \
+  --rules   data/rules_full.txt \
+  --dir     work \
+  --dval    data/posts_eval.jsonl \
+  --p3-md   data/posts_multidomain.jsonl \
+  --variants data/variants_p3.txt \
+  --json    out/phase3_dual.json
+```
+
+`--p3-md` is optional: point it at a second, out-of-domain file to get the multidomain column.
+`--mode p3sweep` runs every row of the variant file; `--mode p3rep` is the same evaluation with a
+single-purpose stderr line, and is the mode to repeat 3–4 times.
 
 Expected stderr shape (numbers from *your* data will differ):
 
 ```
-[p2] qgsweep: 100 docs (rules 6172 tok, ctx 8192)
-[p2] teacher: 0 computed, 100 cached, 0.0 s/student-doc avg
-[p2] salience precomputed for 100 docs in 12.4 s (reused by all variants)
-[sweep] rep0 p384_a16_k96_w1  slots=589(pad 0) KL=0.3319 gold= 80.0% agree= 80.0% 403 ms/post
+[p3] teacher cache work/tcA.tsv: 100 entries
+[p3] teacher: 0 computed, 100 cached, 0.0 s/doc
+[p3] b32_mean_256_128    bs=32 mean   raw=256 over=128 slots=493.7(256/238) KL=0.4375 gold= 84.0% agree= 84.0% FN=13 FP=3 370 ms/post
 ```
 
 `gold=` is only meaningful if your `expect` labels are filled in. `agree=` is agreement with the
@@ -364,9 +428,9 @@ uncompressed teacher on the same post and is the metric to trust when labels are
 
 All five must hold:
 
-1. `out/sweep.json` parses as JSON and contains `teacher_gold_pct` and a non-empty `variants[]`.
-2. The `p384_a16_k96_w1` row reports `slots` ≈ 589 and `ms_per_post` in the hundreds (not
-   thousands, not single digits).
+1. `out/phase3.json` parses as JSON and contains `teacher_gold_pct` and a non-empty `variants[]`.
+2. The `b32_mean_256_128` row reports `slots` ≈ 494 (384 prefix + suffix) and `ms_per_post` in the
+   hundreds (not thousands, not single digits).
 3. Re-running the same command produces KL within ±0.06 and gold within ±8 points (if not, see §10).
 4. `--ubatch 256` on the same data produces a **different** KL — that is the expected signature of
    §7.1, and confirms you are running the real fork, not a reimplementation.
@@ -404,9 +468,10 @@ magic values are `0x51475332` and `0x55434331` read as little-endian uint32.
 | `FATAL: load emb table` | `work/emb_table.bin` missing | run §8.1 |
 | `FATAL: rules file ... missing/empty` | rules < 200 bytes or wrong path | check `--rules` |
 | `FATAL: Yes/No are not single tokens` | wrong tokenizer/vocab | wrong GGUF; must be the IQ3_XXS build of this model |
-| KL ≈ 2.5–4.0 (not ≈0.3) | compression not applied / wrong mode | confirm `--mode qgsweep` and `--init-from`; KL that high means slots are effectively uncompressed or raw |
+| KL ≈ 2.5–4.0 (not ≈0.3–0.6) | compression not applied / wrong mode | confirm `--mode p3rep` (or `p3dual`) and that the variant row has `total 384`; KL that high means the prefix is effectively raw |
 | KL differs wildly between two runs | mixed-path nondeterminism (§7.5) | replicate ≥3 processes; do not chase <0.1 KL |
 | gold barely above 50 % | labels absent or `expect` values not `violation` | fix `expect`; otherwise read `agree=` |
+| Every post comes back Yes (guessed from the summary JSON) | FN-averse instruction written into the suffix | remove it; use `tau=0.35` instead (§7.6) |
 | OOM on a 16 GB card | `--ctx`/`--ubatch` too large, or a second process on the card | one process per GPU; 14.7 of 16.2 GB is model weights |
 | Throughput collapses when you add `--batch 4` | expected | batching does not help this quantisation (§7.4) |
 
@@ -420,8 +485,9 @@ magic values are `0x51475332` and `0x55434331` read as little-endian uint32.
 3. **Do not redistribute the evaluation data.** It is not in this repo and must not be added to
    your fork. The same applies to teacher logits (`teacher_*.txt`) and `emb_table.bin`.
 4. **Report the spread, not a single run.** Any number you publish needs ≥3 processes.
-5. **State the preliminary status.** If you build on this, describe it as a v0.1 research result
-   with a 14-point accuracy gap to the teacher, not as a working production compressor.
+5. **State the status honestly.** If you build on this, describe it as a **v0.2** research result
+   with a **9.2-point** accuracy gap to the uncompressed teacher, not as a working production
+   compressor and not as an official implementation of the referenced paper.
 
 ---
 
@@ -432,11 +498,12 @@ magic values are `0x51475332` and `0x55434331` read as little-endian uint32.
 [ ] both weight sha256 values match §2
 [ ] 2 GGUF shards present, shard 00001 passed to --model
 [ ] fork asserts printed (fork-ok, capture-ok)
-[ ] harness binary built and linked
+[ ] harness binary built and linked (phase3_adaptive)
 [ ] work/emb_table.bin non-empty
-[ ] qgsweep ran with --ubatch 1024 --p2-clear 1 --rope-warp --passes 2 --batch 1
-[ ] out/sweep.json has teacher_gold_pct + variants[]
+[ ] p3rep ran with --ubatch 1024 --p2-clear 1 --rope-warp --passes 2 --batch 1
+[ ] out/phase3.json has teacher_gold_pct + variants[]
 [ ] same command repeated in 3 processes, spread quoted
+[ ] tau chosen on your own held-out split; FN/FP quoted for that tau
 [ ] no data outside data/ work/ out/ touched
 ```
 

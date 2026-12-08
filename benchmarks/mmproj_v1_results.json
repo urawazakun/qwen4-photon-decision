@@ -1,0 +1,304 @@
+{
+ "experiment": "PHOTON mmproj-text v1 — compressed text vectors through the real mmproj projector",
+ "release": "v0.2",
+ "decision_model": "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (3.0625 bpw), backbone frozen in every arm",
+ "projector": {
+  "source": "mmproj-Qwen4-35B-A3B-BF16.gguf (external artifact, not redistributed)",
+  "projector_type": "qwen3vl_merger",
+  "shapes": {
+   "n_embd_vis": 1152,
+   "n_patch_concat": 4608,
+   "n_hidden": 4608,
+   "n_out": 2048,
+   "merge_factor": 4,
+   "spatial_merge_size": 2
+  },
+  "graph": "x(4*1152) -> LayerNorm(1152, eps=1e-6) per 1152 slice -> reshape(4608) -> mm.0(4608x4608)+b0 -> GELU -> mm.2(2048x4608)+b2 -> 2048",
+  "bin_bytes": 122719260,
+  "bin_sha256": "56811dbd28f6bcc04ccc6a91fff95978f30c83ad4d7c32e8bf3c82c4c18af695",
+  "tensors": {
+   "mm.0.weight": {
+    "dims": [
+     4608,
+     4608
+    ],
+    "ggml_type": "BF16"
+   },
+   "mm.0.bias": {
+    "dims": [
+     4608
+    ],
+    "ggml_type": "F32"
+   },
+   "mm.2.weight": {
+    "dims": [
+     4608,
+     2048
+    ],
+    "ggml_type": "BF16"
+   },
+   "mm.2.bias": {
+    "dims": [
+     2048
+    ],
+    "ggml_type": "F32"
+   },
+   "v.post_ln.weight": {
+    "dims": [
+     1152
+    ],
+    "ggml_type": "F32"
+   },
+   "v.post_ln.bias": {
+    "dims": [
+     1152
+    ],
+    "ggml_type": "F32"
+   }
+  },
+  "vision_tokens": {
+   "vision_start": 248053,
+   "vision_end": 248054,
+   "vision_pad": 248055,
+   "image_pad": 248056,
+   "video_pad": 248057
+  }
+ },
+ "protocol": {
+  "ubatch": 1024,
+  "passes": 2,
+  "batch": 1,
+  "slots": 384,
+  "alpha": 12,
+  "dense_pos": 0,
+  "mm_rms": 1,
+  "vision_tags": 1
+ },
+ "teacher_gold_pct": 94,
+ "baselines": {
+  "phase2_best_gold_pct": 77.2,
+  "phase3_best_gold_pct": 84.8,
+  "phase3_in_code_control_pct": 76.3,
+  "uncompressed_teacher_pct": 94.0
+ },
+ "arms": [
+  {
+   "arm": "A_text_plain",
+   "label": "compressed text vectors in plain slots (control)",
+   "gold_mean": 70.0,
+   "gold_sd": 0.0,
+   "gold_draws": [
+    70,
+    70,
+    70
+   ],
+   "kl_mean": 0.396671,
+   "agree_pct": 72,
+   "fn": 23,
+   "fp": 7,
+   "slots": 493.7,
+   "ms_per_post": 730.7,
+   "n_draws": 3
+  },
+  {
+   "arm": "B_text_vision_tags",
+   "label": "compressed text vectors wrapped in <|vision_start|>/<|vision_end|>",
+   "gold_mean": 73.0,
+   "gold_sd": 0.0,
+   "gold_draws": [
+    73,
+    73
+   ],
+   "kl_mean": 0.798975,
+   "agree_pct": 73,
+   "fn": 26,
+   "fp": 1,
+   "slots": 495.7,
+   "ms_per_post": 725.5,
+   "n_draws": 2
+  },
+  {
+   "arm": "C_mmproj_vision_tags",
+   "label": "text vectors THROUGH the frozen mmproj projector + tags",
+   "gold_mean": 59.0,
+   "gold_sd": 0.0,
+   "gold_draws": [
+    59,
+    59
+   ],
+   "kl_mean": 0.640132,
+   "agree_pct": 61,
+   "fn": 41,
+   "fp": 0,
+   "slots": 495.7,
+   "ms_per_post": 731.0,
+   "n_draws": 2
+  },
+  {
+   "arm": "D_mmproj_plain",
+   "label": "projector output without vision tags (ablation)",
+   "gold_mean": 72.0,
+   "gold_sd": 0.0,
+   "gold_draws": [
+    72,
+    72
+   ],
+   "kl_mean": 0.335988,
+   "agree_pct": 70,
+   "fn": 6,
+   "fp": 22,
+   "slots": 493.7,
+   "ms_per_post": 717.2,
+   "n_draws": 2
+  },
+  {
+   "arm": "C_mmproj_vision_tags_trained",
+   "label": "text vectors THROUGH the FINETUNED mmproj projector + tags",
+   "gold_mean": 57.0,
+   "gold_sd": 0.0,
+   "gold_draws": [
+    57,
+    57
+   ],
+   "kl_mean": 0.609906,
+   "agree_pct": 59,
+   "fn": 41,
+   "fp": 2,
+   "slots": 495.7,
+   "ms_per_post": 730.2,
+   "n_draws": 2
+  }
+ ],
+ "failure_modes": {
+  "frozen": {
+   "A_text_plain": {
+    "violation_caught": 27,
+    "clean_kept": 43,
+    "mean_pyes": 0.4193,
+    "frac_yes": 0.34
+   },
+   "B_text_vision_tags": {
+    "violation_caught": 24,
+    "clean_kept": 49,
+    "mean_pyes": 0.3572,
+    "frac_yes": 0.25
+   },
+   "C_mmproj_vision_tags": {
+    "violation_caught": 9,
+    "clean_kept": 50,
+    "mean_pyes": 0.261,
+    "frac_yes": 0.09
+   },
+   "D_mmproj_plain": {
+    "violation_caught": 44,
+    "clean_kept": 28,
+    "mean_pyes": 0.5564,
+    "frac_yes": 0.66
+   }
+  },
+  "trained": {
+   "A_text_plain": {
+    "violation_caught": 27,
+    "clean_kept": 43,
+    "mean_pyes": 0.4193,
+    "frac_yes": 0.34
+   },
+   "B_text_vision_tags": {
+    "violation_caught": 24,
+    "clean_kept": 49,
+    "mean_pyes": 0.3572,
+    "frac_yes": 0.25
+   },
+   "C_mmproj_vision_tags": {
+    "violation_caught": 9,
+    "clean_kept": 48,
+    "mean_pyes": 0.2606,
+    "frac_yes": 0.11
+   },
+   "D_mmproj_plain": {
+    "violation_caught": 50,
+    "clean_kept": 1,
+    "mean_pyes": 0.9217,
+    "frac_yes": 0.99
+   }
+  }
+ },
+ "training": {
+  "iters_done": 150,
+  "best_iter": 104,
+  "minutes": 34.6566,
+  "adapter_params": 235776,
+  "bridge_rank": 16,
+  "lora_rank": 8,
+  "calib_val_iter0": {
+   "kl": 0.740336,
+   "gold_pct": 65
+  },
+  "calib_val_best": {
+   "kl": 0.70661,
+   "gold_pct": 80,
+   "agree_pct": 80,
+   "bce": 0.523025
+  },
+  "mcnemar_trained_vs_zeroshot": {
+   "wins": 7,
+   "losses": 9,
+   "both_correct": 50,
+   "p": 0.803619
+  },
+  "curve": []
+ },
+ "projector_diagnostic": {
+  "slots": 384,
+  "rms_ref": 0.0116447,
+  "input_participation_rank": 270.6,
+  "output_participation_rank": 1.43,
+  "input_mean_pairwise_cosine": 0.0356,
+  "output_mean_pairwise_cosine": 0.9947,
+  "output_rms": 4.614,
+  "output_rms_over_backbone_rms": 396.2,
+  "cosine_input_vs_output": 0.0151,
+  "cosine_scale_invariance": 1.0,
+  "four_draw_stability": {
+   "output_rms": [
+    4.6,
+    4.66
+   ],
+   "mean_pairwise_cosine": [
+    0.9944,
+    0.9946
+   ],
+   "participation_rank": [
+    1.47,
+    1.51
+   ]
+  },
+  "stagewise_mean_pairwise_cosine": {
+   "patch_before_LN": 0.0001,
+   "after_LN": 0.29,
+   "after_mm0": 0.843,
+   "after_GELU": 0.949,
+   "after_mm2": 0.995
+  },
+  "post_ln_bias_dominance": {
+   "common_component_norm": 27.22,
+   "post_ln_bias_norm": 27.15,
+   "slot_residual_norm": 42.4,
+   "output_common_component": 207.5,
+   "output_slot_residual": 30.3,
+   "output_residual_fraction": 0.146
+  }
+ },
+ "verdict": [
+  "Text through the real projector with vision tags scores 59.0 pct vs 70.0 pct for the same codes in plain text slots (an 11-point loss) and collapses to 'reject nothing' (9/50 violations caught, 50/50 clean kept).",
+  "Without the tags it reaches 72.0 pct, but only by rejecting 22 of 50 clean posts; the tags are decision evidence, not delimiters.",
+  "Finetuning the 236k-parameter projector adapter is a clean null: +15 gold on the 20-post validation split, -2 gold on the held-out 100, McNemar p = 0.80.",
+  "The collapse is measured: 384 input codes span 270.6 effective dimensions, the projector output spans 1.43 (1.47-1.51 over four independent draws), because the LayerNorm bias dominates the map."
+ ],
+ "status": "mmproj v2 (SVD-subspace bridge plus an optical ViT channel) is currently running and is not reported here.",
+ "honest_notes": [
+  "Arm A is the in-code control: same packer/pooler/slot budget as Phase 2/3, so it validates the harness against the published 76-77% baseline.",
+  "The mixed embedding+token path has a documented per-process nondeterminism (Phase 2 Step 1.3): identical inputs in two processes differ. Every decision number is therefore quoted with its independent draws.",
+  "The projector output is RMS-restored to the backbone token-embedding RMS (0.0116447) because the raw output RMS is 3.880, i.e. ~333x the backbone scale."
+ ]
+}
